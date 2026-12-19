@@ -1,6 +1,6 @@
 # Free Deployment Guide – AgriStack Card Helper Website
 
-This website is a 100% static React + Vite application (`base: './'`) with the unmodified extension package stored at `public/downloads/agricard-pro-v1.0.0.zip`. It requires **no paid database, backend server, or environment secrets**.
+This website is a 100% static React + Vite application (`base: './'`) with the unmodified extension package stored at `public/downloads/agricard-pro-v1.0.1.zip`. It requires **no paid database, backend server, or environment secrets**.
 
 ## Local Build & Verification
 
@@ -13,7 +13,7 @@ npm run preview
 The production bundle is generated in `dist/`, including:
 - `dist/index.html`
 - `dist/privacy.html`
-- `dist/downloads/agricard-pro-v1.0.0.zip`
+- `dist/downloads/agricard-pro-v1.0.1.zip`
 - `dist/icons/*`
 
 ## Optional: Configure Support Email
@@ -54,5 +54,5 @@ Because `vite.config.ts` sets `base: './'`, all assets and the ZIP download work
 
 1. Run `npm run build` locally (or use a GitHub Actions workflow with `actions/upload-pages-artifact` pointing to `./dist`).
 2. Publish the contents of `dist/` to your `gh-pages` branch or configure **Settings → Pages → GitHub Actions** to deploy `dist/`.
-3. Verify `https://<your-site>/downloads/agricard-pro-v1.0.0.zip` downloads cleanly.
+3. Verify `https://<your-site>/downloads/agricard-pro-v1.0.1.zip` downloads cleanly.
 
