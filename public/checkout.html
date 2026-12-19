@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriCard Pro — Secure Checkout</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root {
+      --primary: #1F8547;
+      --primary-dark: #166536;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      max-width: 370px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .meta {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 14px 0;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    #msg {
+      margin-top: 12px;
+      font-size: 12.5px;
+      text-align: center;
+      color: var(--primary-dark);
+      font-weight: 600;
+      min-height: 18px;
+      line-height: 1.45;
+    }
+    .err { color: #991B1B !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="icon">🌾</div>
+      <div>
+        <h1>AgriCard Pro</h1>
+        <div class="sub">300 DPI Farmer Card Secure Checkout</div>
+      </div>
+    </div>
+
+    <div class="meta" id="metaBox">
+      <div><strong>Farmer:</strong> <span id="farmerName">Loading...</span></div>
+      <div><strong>Farmer ID:</strong> <span id="farmerId">—</span></div>
+      <div><strong>Processing Fee:</strong> <span id="feeInr">₹23</span></div>
+    </div>
+
+    <button id="payNow" class="btn" disabled>Loading checkout...</button>
+    <div id="msg">Connecting to AgriCard Pro server...</div>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_API_BASE = "https://extention-pcvn.onrender.com";
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("session_id") || "";
+      const apiParam = params.get("api") || DEFAULT_API_BASE;
+      const apiBase = apiParam.replace(/\/+$/, "");
+
+      const farmerNameEl = document.getElementById("farmerName");
+      const farmerIdEl = document.getElementById("farmerId");
+      const feeInrEl = document.getElementById("feeInr");
+      const btn = document.getElementById("payNow");
+      const msg = document.getElementById("msg");
+
+      let checkoutData = null;
+
+      function setMsg(text, isError) {
+        msg.textContent = text;
+        msg.className = isError ? "err" : "";
+      }
+
+      function openRazorpay() {
+        if (!checkoutData) return;
+        if (checkoutData.status === "paid") {
+          setMsg("Payment already completed! Return to the extension to download your PDF.", false);
+          btn.disabled = true;
+          btn.textContent = "Payment Completed";
+          return;
+        }
+        if (typeof Razorpay === "undefined") {
+          setMsg("Could not load Razorpay script. Check your internet and click retry.", true);
+          btn.disabled = false;
+          return;
+        }
+
+        btn.disabled = true;
+        setMsg("Complete payment in Razorpay window...", false);
+
+        const rzp = new Razorpay({
+          key: checkoutData.key_id,
+          amount: String(checkoutData.amount_paise),
+          currency: checkoutData.currency || "INR",
+          name: "AgriCard Pro",
+          description: "300 DPI Print-Ready Farmer Card PDF",
+          order_id: checkoutData.order_id,
+          theme: { color: "#1F8547" },
+          handler: async function (response) {
+            setMsg("Verifying payment...", false);
+            try {
+              const verifyRes = await fetch(apiBase + "/api/razorpay/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  session_id: checkoutData.session_id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature
+                })
+              });
+              const data = await verifyRes.json();
+              if (verifyRes.ok && data.ok) {
+                btn.textContent = "Payment Verified";
+                setMsg("Payment verified! Closing window — click Save Farmer Card PDF in the extension.", false);
+                setTimeout(function () {
+                  try { window.close(); } catch (_) {}
+                }, 1500);
+              } else {
+                setMsg(data.error || "Verification failed. Please contact support.", true);
+                btn.disabled = false;
+              }
+            } catch (err) {
+              setMsg("Verification error: " + err.message, true);
+              btn.disabled = false;
+            }
+          },
+          modal: {
+            ondismiss: function () {
+              btn.disabled = false;
+              setMsg("Payment cancelled. Click above to try again.", false);
+            }
+          }
+        });
+
+        rzp.on("payment.failed", function (resp) {
+          btn.disabled = false;
+          setMsg((resp.error && resp.error.description) || "Payment failed. Please retry.", true);
+        });
+
+        rzp.open();
+      }
+
+      async function init() {
+        if (!sessionId) {
+          setMsg("Missing session_id. Please start checkout from the AgriCard Pro extension.", true);
+          return;
+        }
+        try {
+          const res = await fetch(apiBase + "/api/checkout-info?session_id=" + encodeURIComponent(sessionId));
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || "Could not load payment session.");
+          }
+          checkoutData = data;
+          farmerNameEl.textContent = data.farmer_name || "Farmer";
+          farmerIdEl.textContent = data.farmer_id || "—";
+          feeInrEl.textContent = "₹" + (data.fee_inr || 23);
+
+          if (data.status === "paid") {
+            btn.textContent = "Payment Completed";
+            btn.disabled = true;
+            setMsg("Payment already completed! Return to the extension to download your PDF.", false);
+            return;
+          }
+          if (!data.key_id || !data.order_id) {
+            throw new Error("Razorpay order is not ready for this session.");
+          }
+
+          btn.textContent = "Pay ₹" + (data.fee_inr || 23) + " via Razorpay";
+          btn.disabled = false;
+          setMsg("Opening Razorpay checkout...", false);
+          setTimeout(openRazorpay, 200);
+        } catch (err) {
+          setMsg(err.message || "Failed to initialize checkout.", true);
+          btn.textContent = "Retry";
+          btn.disabled = false;
+        }
+      }
+
+      btn.addEventListener("click", function () {
+        if (checkoutData) {
+          openRazorpay();
+        } else {
+          init();
+        }
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
+
