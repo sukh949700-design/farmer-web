@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy – AgriStack Card Helper</title>
+    <meta
+      name="description"
+      content="Privacy Policy and Data Usage Disclosure for AgriStack Card Helper Chrome Extension."
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon32.png" />
+    <style>
+      :root {
+        --primary: #16803c;
+        --dark: #14532d;
+        --bg: #f0fdf4;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #bbf7d0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(180deg, var(--bg) 0%, #ffffff 30%);
+        color: var(--text);
+        line-height: 1.65;
+      }
+      .container {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        color: var(--dark);
+        text-decoration: none;
+        font-size: 18px;
+      }
+      .back-link {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: var(--primary);
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 8px 24px rgba(20, 83, 45, 0.06);
+      }
+      h1 {
+        margin-top: 0;
+        color: var(--dark);
+        font-size: 28px;
+        line-height: 1.2;
+      }
+      h2 {
+        margin-top: 24px;
+        color: var(--primary);
+        font-size: 18px;
+      }
+      p,
+      li {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .notice {
+        margin-top: 20px;
+        padding: 14px 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 14px;
+      }
+      a {
+        color: var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <a href="./" class="brand">
+          <img src="./icons/icon32.png" alt="" width="28" height="28" />
+          <span>🌾 AgriStack Card Helper</span>
+        </a>
+        <a href="./" class="back-link">← Back to Website</a>
+      </div>
+
+      <main class="card">
+        <h1>Privacy Policy &amp; Data Usage Disclosure</h1>
+        <p>
+          This page summarizes how the <strong>AgriStack Card Helper</strong> Chrome extension
+          (manifest name: <code>Farmer Card</code>, verified version <code>5.3.4</code>) handles
+          page information during Farmer Card PDF generation.
+        </p>
+
+        <h2>1. Active Tab Data Reading</h2>
+        <p>
+          When you open the extension and initiate card generation, the extension reads relevant
+          farmer details (such as Name, ID, Village, District, State, and Land records shown on the
+          active supported AgriStack registry portal page).
+        </p>
+
+        <h2>2. HTTPS Transmission for PDF Generation</h2>
+        <p>
+          The extracted details are sent over HTTPS to the extension's configured backend services
+          to generate your Farmer Card PDF.
+        </p>
+
+        <h2>3. Built-In Extension Disclosure</h2>
+        <p>
+          The extension popup displays a visible Data Usage Disclosure notice prior to initiating
+          generation and links to the reference privacy policy URL:
+          <a href="https://agristack-website.vercel.app/privacy.html" target="_blank" rel="noopener noreferrer">
+            https://agristack-website.vercel.app/privacy.html
+          </a>.
+        </p>
+
+        <h2>4. This Distribution Website</h2>
+        <p>
+          This static website only distributes the unmodified extension ZIP archive and provides
+          installation instructions. It does not require user registration, accounts, or online
+          payments on the website itself.
+        </p>
+
+        <div class="notice">
+          <strong>Disclaimer:</strong> AgriStack Card Helper is an independent browser extension
+          and is not affiliated with or endorsed by the Government of India or any government
+          department.
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+
